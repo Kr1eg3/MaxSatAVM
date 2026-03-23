@@ -1,0 +1,1277 @@
+# AV2/AVM Codec Coding Tools
+# Source: AV2 Spec Draft (9 Jan), sections 5.4.x (sequence header), 5.18 (frame header), 5.19+ (block level)
+
+tools:
+  # ============================================================
+  # SEQUENCE HEADER — Partition Config (section 5.4.2)
+  # ============================================================
+  - id: use_256x256_superblock
+    name: "256x256 Superblock"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.2"
+    description: "Superblocks in inter frames use 256x256 luma samples"
+
+  - id: use_128x128_superblock
+    name: "128x128 Superblock"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.2"
+    description: "Superblocks use 128x128 luma samples (vs 64x64)"
+
+  - id: enable_sdp
+    name: "Semi-Decoupled Partitioning"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.2"
+    description: "Chroma partitioning can be sent separately from luma"
+
+  - id: enable_extended_sdp
+    name: "Extended SDP"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.2"
+    description: "Chroma partitioning can be sent separately within inter frames"
+
+  - id: enable_ext_partitions
+    name: "Extended Partitions"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.2"
+    description: "Extended range of partitions allowed"
+
+  - id: enable_uneven_4way_partitions
+    name: "Uneven 4-Way Partitions"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.2"
+    description: "Uneven four-way partitions allowed"
+
+  - id: reduce_pb_aspect_ratio
+    name: "Reduce PB Aspect Ratio"
+    level: sequence
+    category: partition
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.2"
+    description: "Reduced aspect ratio of prediction blocks"
+
+  # ============================================================
+  # SEQUENCE HEADER — Segment Config (section 5.4.3)
+  # ============================================================
+  - id: enable_ext_seg
+    name: "Extended Segments"
+    level: sequence
+    category: segment
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.3"
+    description: "16 segment IDs instead of 8"
+
+  - id: seq_seg_info_present_flag
+    name: "Seq Segment Info Present"
+    level: sequence
+    category: segment
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.3"
+    description: "Segment information is specified in the sequence header"
+
+  - id: seq_allow_seg_info_change
+    name: "Allow Segment Info Change"
+    level: sequence
+    category: segment
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.3"
+    description: "Segment info in sequence header can be changed in frame header"
+
+  # ============================================================
+  # SEQUENCE HEADER — Intra Config (section 5.4.4)
+  # ============================================================
+  - id: enable_dip
+    name: "Decoder-side Intra Prediction"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Decoder-side Intra Prediction (DIP)"
+
+  - id: enable_intra_edge_filter
+    name: "Intra Edge Filter"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Intra edge filtering process enabled"
+
+  - id: enable_mrls
+    name: "Multiple Reference Line Selection"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Multiple Reference Line Selection for intra prediction"
+
+  - id: enable_cfl_intra
+    name: "Chroma From Luma"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Chroma From Luma (CFL) intra prediction"
+
+  - id: enable_mhccp
+    name: "Multi-Hypothesis Cross-Component Prediction"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Multi-Hypothesis Cross-Component Prediction (MHCCP)"
+
+  - id: enable_ibp
+    name: "Intra Bi-Prediction"
+    level: sequence
+    category: intra
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.4"
+    description: "Intra Bi-Prediction (IBP)"
+
+  # ============================================================
+  # SEQUENCE HEADER — Inter Config (section 5.4.5)
+  # ============================================================
+  - id: seq_enabled_motion_mode_interintra
+    name: "Motion Mode: INTERINTRA"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "INTERINTRA motion mode enabled at sequence level"
+
+  - id: seq_enabled_motion_mode_localwarp
+    name: "Motion Mode: LOCALWARP"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "LOCALWARP motion mode enabled at sequence level"
+
+  - id: seq_enabled_motion_mode_extendwarp
+    name: "Motion Mode: EXTENDWARP"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "EXTENDWARP motion mode enabled at sequence level"
+
+  - id: seq_enabled_motion_mode_deltawarp
+    name: "Motion Mode: DELTAWARP"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "DELTAWARP motion mode enabled at sequence level"
+
+  - id: seq_frame_motion_modes_present_flag
+    name: "Frame Motion Modes Present"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "frame_enabled_motion_modes flags present in uncompressed header"
+
+  - id: enable_six_param_warp_delta
+    name: "6-Param Warp Delta"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Six-parameter (vs four-parameter) warp delta model"
+
+  - id: enable_masked_compound
+    name: "Masked Compound"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Masked compound prediction (wedge/diffwtd)"
+
+  - id: enable_ref_frame_mvs
+    name: "Reference Frame MVs (TMVP)"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Temporal motion vector prediction from reference frames"
+
+  - id: reduced_ref_frame_mvs_mode
+    name: "Reduced TMVP Mode"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Process motion fields from at most one reference frame"
+
+  - id: enable_refmvbank
+    name: "Reference MV Bank"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Banks of recently used motion vectors for MV prediction"
+
+  - id: disable_drl_reorder
+    name: "Disable DRL Reorder"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Disable Dynamic Reference List reordering"
+
+  - id: constrain_drl_reorder
+    name: "Constrain DRL Reorder"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Partial DRL reordering"
+
+  - id: explicit_ref_frame_map
+    name: "Explicit Ref Frame Map"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "ref_frame_idx syntax elements present in frame header"
+
+  - id: explicit_num_ref_frames
+    name: "Explicit Num Ref Frames"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "num_ref_frames_minus_1 syntax element present"
+
+  - id: allow_frame_max_drl_bits
+    name: "Frame Max DRL Bits"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "change_drl present in frame header to override DRL bits"
+
+  - id: allow_frame_max_bvp_drl_bits
+    name: "Frame Max BVP DRL Bits"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "change_bvp_drl present in frame header"
+
+  - id: enable_tip
+    name: "Temporal Interpolation Prediction"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Temporal Interpolation Prediction (TIP)"
+
+  - id: disable_tip_output
+    name: "Disable TIP Output"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Prevents TIP frames from being output directly"
+
+  - id: enable_tip_hole_fill
+    name: "TIP Hole Fill"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Fill holes in TIP interpolated motion field"
+
+  - id: enable_mv_traj
+    name: "MV Trajectory"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Motion Vector Trajectory analysis"
+
+  - id: enable_bawp
+    name: "Block Adaptive Weighted Prediction"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Block Adaptive Weighted Prediction (BAWP)"
+
+  - id: enable_cwp
+    name: "Compound Weighted Prediction"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Compound Weighted Prediction (CWP)"
+
+  - id: enable_imp_msk_bld
+    name: "Implicit Mask Blending"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Implicit Mask Blending for compound prediction"
+
+  - id: enable_lf_sub_pu
+    name: "Loop Filter Sub-PU"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Loop filter at sub-PU block edges"
+
+  - id: enable_tip_explicit_qp
+    name: "TIP Explicit QP"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Explicit quantization parameters for TIP frames"
+
+  - id: enable_opfl_refine
+    name: "Optical Flow Refinement"
+    level: sequence
+    category: inter
+    domain:
+      type: enum
+      values: [0, 1, 2, 3]
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Optical flow refinement mode (NONE/SWITCHABLE/ALL/AUTO)"
+
+  - id: enable_refinemv
+    name: "MV Refinement"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Motion Vector refinement"
+
+  - id: enable_tip_refinemv
+    name: "TIP MV Refinement"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "MV refinement and optical flow with TIP prediction"
+
+  - id: enable_bru
+    name: "Backwards Reference Update"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Backwards Reference Update"
+
+  - id: enable_adaptive_mvd
+    name: "Adaptive MVD"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Adaptive Motion Vector Differences (AMVD)"
+
+  - id: enable_mvd_sign_derive
+    name: "MVD Sign Derivation"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "MVD sign derivation (instead of explicit signaling)"
+
+  - id: enable_flex_mvres
+    name: "Flexible MV Resolution"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Flexible per-block MV precision"
+
+  - id: enable_global_motion
+    name: "Global Motion"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Global motion parameters"
+
+  - id: enable_short_refresh_frame_flags
+    name: "Short Refresh Frame Flags"
+    level: sequence
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Short refresh frame flag signaling"
+
+  - id: num_same_ref_compound
+    name: "Same-Ref Compound Count"
+    level: sequence
+    category: inter
+    domain:
+      type: int_range
+      min_val: 0
+      max_val: 3
+    frame_context: inter_only
+    spec_section: "5.4.5"
+    description: "Number of references for same-reference compound prediction"
+
+  # ============================================================
+  # SEQUENCE HEADER — Screen Content Config (section 5.4.6)
+  # ============================================================
+  - id: seq_choose_screen_content_tools
+    name: "Choose Screen Content Tools"
+    level: sequence
+    category: scc
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.6"
+    description: "Whether screen content tools usage is signaled per-frame"
+
+  - id: seq_force_screen_content_tools
+    name: "Force Screen Content Tools"
+    level: sequence
+    category: scc
+    domain:
+      type: enum
+      values: [0, 1, 2]
+    frame_context: all
+    spec_section: "5.4.6"
+    description: "Force screen content tools on/off or per-frame (0=off, 1=on, 2=select)"
+
+  - id: seq_choose_integer_mv
+    name: "Choose Integer MV"
+    level: sequence
+    category: scc
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.6"
+    description: "Whether integer MV is signaled per-frame"
+
+  - id: seq_force_integer_mv
+    name: "Force Integer MV"
+    level: sequence
+    category: scc
+    domain:
+      type: enum
+      values: [0, 1, 2]
+    frame_context: all
+    spec_section: "5.4.6"
+    description: "Force integer MV on/off or per-frame (0=off, 1=on, 2=select)"
+
+  # ============================================================
+  # SEQUENCE HEADER — Transform/Quant/Entropy Config (section 5.4.7)
+  # ============================================================
+  - id: enable_fsc
+    name: "Forward Skip Coding"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Forward Skip Coding"
+
+  - id: enable_idtx_intra
+    name: "IDTX for Intra"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Identity transform (IDTX) allowed for intra blocks"
+
+  - id: enable_intra_ist
+    name: "Intra Secondary Transform"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Intra Secondary Transform (IST)"
+
+  - id: enable_inter_ist
+    name: "Inter Secondary Transform"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.7"
+    description: "Inter Secondary Transform (IST)"
+
+  - id: enable_chroma_dctonly
+    name: "Chroma DCT Only"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Force chroma transform to DCT only"
+
+  - id: enable_inter_ddt
+    name: "Inter Data Dependent Transform"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.4.7"
+    description: "Data Dependent Transform (DDT) for inter blocks"
+
+  - id: reduced_tx_part_set
+    name: "Reduced TX Partition Set"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Reduced set of transform partitions"
+
+  - id: enable_cctx
+    name: "Cross-Component Transform"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Cross-Component Transform (CCTX)"
+
+  - id: enable_tcq
+    name: "Trellis Coded Quantization"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Trellis Coded Quantization (TCQ)"
+
+  - id: choose_tcq_per_frame
+    name: "TCQ Per Frame"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "TCQ on/off chosen per frame"
+
+  - id: enable_parity_hiding
+    name: "Parity Hiding"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Parity Hiding for coefficient coding"
+
+  - id: enable_avg_cdf
+    name: "Average CDF"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Average CDF across CDFs"
+
+  - id: avg_cdf_type
+    name: "CDF Averaging Type"
+    level: sequence
+    category: transform_quant
+    domain:
+      type: enum
+      values: [0, 1]
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "CDF averaging type (0=across tiles, 1=blended from refs)"
+
+  - id: separate_uv_delta_q
+    name: "Separate UV Delta Q"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "U and V planes can have separate delta quantizer values"
+
+  - id: equal_ac_dc_q
+    name: "Equal AC/DC Q"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "DC quantizers match AC quantizers; when =1, y/uv_dc_delta_q_enabled are not read"
+    description: "DC quantizers match AC quantizers"
+
+  - id: y_dc_delta_q_enabled
+    name: "Y DC Delta Q Enabled"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Frame header has quantizer offset for Y DC coefficients"
+
+  - id: uv_dc_delta_q_enabled
+    name: "UV DC Delta Q Enabled"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Frame header has quantizer offset for UV DC coefficients"
+
+  - id: uv_ac_delta_q_enabled
+    name: "UV AC Delta Q Enabled"
+    level: sequence
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.7"
+    description: "Frame header has quantizer offset for UV AC coefficients"
+
+  # ============================================================
+  # SEQUENCE HEADER — Filter Config (section 5.4.9)
+  # ============================================================
+  - id: disable_loopfilters_across_tiles
+    name: "Disable LF Across Tiles"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Loop filter stages do not access samples from different tiles"
+
+  - id: enable_cdef
+    name: "CDEF Filter"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Constrained Directional Enhancement Filter"
+
+  - id: enable_gdf
+    name: "Guided De-banding Filter"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Guided De-banding Filter (GDF)"
+
+  - id: enable_restoration
+    name: "Loop Restoration"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Loop Restoration filtering (Wiener, nonsep-Wiener, PC-Wiener)"
+
+  - id: lr_tools_disable_y_pc_wiener
+    name: "Disable Y PC-Wiener"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Disable PC-Wiener restoration for luma"
+
+  - id: lr_tools_disable_y_wiener_nonsep
+    name: "Disable Y Wiener NonSep"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Disable non-separable Wiener restoration for luma"
+
+  - id: lr_tools_uv_present
+    name: "LR Tools UV Present"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Chroma LR tools disable flags are present"
+
+  - id: enable_ccso
+    name: "Cross-Component Sample Offset"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "Cross-Component Sample Offset (CCSO) filtering"
+
+  - id: cdef_on_skip_txfm_always_on
+    name: "CDEF on Skip TxFm Always On"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "CDEF always on for skipped transform blocks"
+
+  - id: cdef_on_skip_txfm_disabled
+    name: "CDEF on Skip TxFm Disabled"
+    level: sequence
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.9"
+    description: "CDEF always off for skipped transform blocks"
+
+  # ============================================================
+  # SEQUENCE HEADER — Other Top-Level
+  # ============================================================
+  - id: single_picture_header_flag
+    name: "Single Picture Header"
+    level: sequence
+    category: other
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.1"
+    description: "Still picture mode — forces many inter tools off"
+
+  - id: film_grain_params_present
+    name: "Film Grain Params"
+    level: sequence
+    category: other
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.1"
+    description: "Film grain parameters present in coded video sequence"
+
+  - id: seq_tile_info_present_flag
+    name: "Seq Tile Info Present"
+    level: sequence
+    category: other
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.1"
+    description: "Tile info specified in sequence header"
+
+  - id: allow_tile_info_change
+    name: "Allow Tile Info Change"
+    level: sequence
+    category: other
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.4.1"
+    description: "Tile info can be changed in frame header"
+
+  # ============================================================
+  # FRAME HEADER Level
+  # ============================================================
+  - id: allow_screen_content_tools
+    name: "Allow Screen Content Tools"
+    level: frame
+    category: scc
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Palette encoding / screen content tools allowed this frame"
+
+  - id: force_integer_mv
+    name: "Force Integer MV"
+    level: frame
+    category: scc
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Force integer MV precision this frame"
+
+  - id: allow_intrabc
+    name: "Allow Intra Block Copy"
+    level: frame
+    category: scc
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.18"
+    description: "Intra Block Copy (IBC) allowed this frame"
+
+  - id: allow_global_intrabc
+    name: "Allow Global IBC"
+    level: frame
+    category: scc
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.18"
+    description: "Global (large-range) intra block copy"
+
+  - id: allow_local_intrabc
+    name: "Allow Local IBC"
+    level: frame
+    category: scc
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.18"
+    description: "Local (short-range) intra block copy"
+
+  - id: allow_high_precision_mv
+    name: "High Precision MV"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "High-precision (1/8-pel) motion vectors"
+
+  - id: allow_bawp
+    name: "Allow BAWP"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Block Adaptive Weighted Prediction this frame"
+
+  - id: allow_warpmv_mode
+    name: "Allow WARPMV Mode"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "WARPMV mode allowed this frame"
+
+  - id: allow_lf_sub_pu
+    name: "Allow LF Sub-PU"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Loop filter at sub-PU edges this frame"
+
+  - id: allow_tcq
+    name: "Allow TCQ"
+    level: frame
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: non_lossless
+    spec_section: "5.18"
+    description: "TCQ enabled this frame"
+
+  - id: allow_parity_hiding
+    name: "Allow Parity Hiding"
+    level: frame
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: non_lossless
+    spec_section: "5.18"
+    description: "Parity hiding this frame"
+
+  - id: allow_tip_hole_fill
+    name: "Allow TIP Hole Fill"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "TIP hole fill this frame"
+
+  - id: use_bru
+    name: "Use BRU"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Backwards Reference Update active this frame"
+
+  - id: use_ref_frame_mvs
+    name: "Use Ref Frame MVs"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Use temporal MV prediction from reference frames this frame"
+
+  - id: use_qtr_precision_mv
+    name: "Quarter Precision MV"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Quarter-precision motion vectors"
+
+  - id: use_global_motion
+    name: "Use Global Motion"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Global motion parameters present this frame"
+
+  - id: frame_enabled_motion_mode_interintra
+    name: "Frame INTERINTRA"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "INTERINTRA motion mode enabled this frame"
+
+  - id: frame_enabled_motion_mode_localwarp
+    name: "Frame LOCALWARP"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "LOCALWARP motion mode enabled this frame"
+
+  - id: frame_enabled_motion_mode_extendwarp
+    name: "Frame EXTENDWARP"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "EXTENDWARP motion mode enabled this frame"
+
+  - id: frame_enabled_motion_mode_deltawarp
+    name: "Frame DELTAWARP"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "DELTAWARP motion mode enabled this frame"
+
+  - id: tip_frame_mode
+    name: "TIP Frame Mode"
+    level: frame
+    category: inter
+    domain:
+      type: enum
+      values: [0, 1, 2]
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "TIP frame mode (0=none, 1=as reference, 2=as output)"
+
+  - id: opfl_refine_type
+    name: "Optical Flow Refine Type"
+    level: frame
+    category: inter
+    domain:
+      type: enum
+      values: [0, 1, 2]
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Optical flow refinement type this frame"
+
+  - id: reduced_tx_set
+    name: "Reduced TX Set"
+    level: frame
+    category: transform_quant
+    domain:
+      type: enum
+      values: [0, 1, 2]
+    frame_context: all
+    spec_section: "5.18"
+    description: "Restricted transform set this frame (0=full, 1=reduced, 2=reduced intra)"
+
+  - id: skip_mode_present
+    name: "Skip Mode Present"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Skip mode signaling present this frame"
+
+  - id: interpolation_filter
+    name: "Interpolation Filter"
+    level: frame
+    category: inter
+    domain:
+      type: enum
+      values: [0, 1, 2, 3, 4]
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Interpolation filter selection for this frame"
+
+  - id: is_filter_switchable
+    name: "Filter Switchable"
+    level: frame
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.18"
+    description: "Filter selection is signaled per-block"
+
+  - id: segmentation_enabled
+    name: "Segmentation Enabled"
+    level: frame
+    category: segment
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Segmentation active this frame"
+
+  - id: delta_q_present
+    name: "Delta Q Present"
+    level: frame
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Quantizer index delta values present"
+
+  - id: disable_cdf_update
+    name: "Disable CDF Update"
+    level: frame
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Disable CDF updates during symbol decoding"
+
+  - id: disable_cross_frame_cdf_init
+    name: "Disable Cross-Frame CDF Init"
+    level: frame
+    category: transform_quant
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "CDF values set to defaults instead of from reference frame"
+
+  - id: cdef_on_skip_txfm_frame_enable
+    name: "CDEF on Skip TxFm Frame"
+    level: frame
+    category: filter
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "CDEF filtering on skipped transform blocks this frame"
+
+  - id: frame_size_override_flag
+    name: "Frame Size Override"
+    level: frame
+    category: other
+    domain: { type: bool }
+    frame_context: all
+    spec_section: "5.18"
+    description: "Frame size differs from sequence header"
+
+  # ============================================================
+  # BLOCK Level
+  # ============================================================
+  - id: use_intrabc
+    name: "Use IBC"
+    level: block
+    category: scc
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.19"
+    description: "Intra block copy for this block"
+
+  - id: use_dip
+    name: "Use DIP"
+    level: block
+    category: intra
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.19"
+    description: "Decoder-side Intra Prediction for this block"
+
+  - id: use_dpcm_y
+    name: "Use DPCM Y"
+    level: block
+    category: intra
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.19"
+    description: "DPCM for luma this block"
+
+  - id: use_dpcm_uv
+    name: "Use DPCM UV"
+    level: block
+    category: intra
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.19"
+    description: "DPCM for chroma this block"
+
+  - id: use_amvd
+    name: "Use AMVD"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "Adaptive MVD for this block"
+
+  - id: use_optflow
+    name: "Use Optical Flow"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "Optical flow refinement for this block"
+
+  - id: use_refinemv
+    name: "Use RefineMV"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "MV refinement for this block"
+
+  - id: use_bawp_block
+    name: "Use BAWP Block"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "BAWP for this block (luma)"
+
+  - id: use_bawp_chroma
+    name: "Use BAWP Chroma"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "BAWP for this block (chroma)"
+
+  - id: use_local_warp
+    name: "Use Local Warp"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "Local warp for this block"
+
+  - id: use_extend_warp
+    name: "Use Extended Warp"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "Extended warp for this block"
+
+  - id: morph_pred
+    name: "Morphological Prediction"
+    level: block
+    category: scc
+    domain: { type: bool }
+    frame_context: intra_only
+    spec_section: "5.19"
+    description: "Morphological prediction for this block"
+
+  - id: warp_mv
+    name: "WARP MV"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "WARPMV mode for this block"
+
+  - id: skip_mode
+    name: "Skip Mode"
+    level: block
+    category: inter
+    domain: { type: bool }
+    frame_context: inter_only
+    spec_section: "5.19"
+    description: "Skip mode for this block"
+
+  - id: use_gdf_block
+    name: "Use GDF"
+    level: block
+    category: filter
+    domain: { type: bool }
+    frame_context: non_lossless
+    spec_section: "5.19"
+    description: "GDF filtering for this superblock"
+
+  - id: use_wiener_ns
+    name: "Use Wiener NonSep"
+    level: block
+    category: filter
+    domain: { type: bool }
+    frame_context: non_lossless
+    spec_section: "5.19"
+    description: "Wiener non-separable restoration for this unit"
+
+  - id: use_pc_wiener
+    name: "Use PC-Wiener"
+    level: block
+    category: filter
+    domain: { type: bool }
+    frame_context: non_lossless
+    spec_section: "5.19"
+    description: "PC-Wiener restoration for this unit"

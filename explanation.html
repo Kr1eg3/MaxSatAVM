@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AV2 Tool Graph — Как это работает</title>
+<style>
+  :root {
+    --blue: #4A90D9;
+    --green: #2ECC71;
+    --orange: #E67E22;
+    --purple: #9B59B6;
+    --red: #E74C3C;
+    --teal: #1ABC9C;
+    --gray: #95A5A6;
+    --dark: #2C3E50;
+    --light: #ECF0F1;
+    --white: #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: #333;
+    line-height: 1.7;
+    background: #f8f9fa;
+  }
+
+  /* ── Hero ── */
+  .hero {
+    background: linear-gradient(135deg, var(--dark) 0%, #34495E 100%);
+    color: white;
+    padding: 80px 40px 60px;
+    text-align: center;
+  }
+  .hero h1 { font-size: 2.8em; font-weight: 300; margin-bottom: 16px; }
+  .hero h1 span { font-weight: 700; }
+  .hero p { font-size: 1.2em; opacity: 0.85; max-width: 700px; margin: 0 auto; }
+
+  /* ── Container ── */
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+  /* ── Sections ── */
+  section {
+    padding: 60px 0;
+  }
+  section:nth-child(even) { background: var(--white); }
+
+  section h2 {
+    font-size: 2em;
+    color: var(--dark);
+    margin-bottom: 12px;
+    position: relative;
+    display: inline-block;
+  }
+  section h2::after {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 4px;
+    background: var(--orange);
+    border-radius: 2px;
+    margin-top: 8px;
+  }
+  section h3 {
+    font-size: 1.3em;
+    color: var(--dark);
+    margin: 32px 0 12px;
+  }
+  section p, section li {
+    font-size: 1.05em;
+    margin-bottom: 12px;
+  }
+
+  /* ── Analogy boxes ── */
+  .analogy {
+    background: linear-gradient(135deg, #FFF3E0, #FFF8E1);
+    border-left: 5px solid var(--orange);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .analogy .emoji { font-size: 1.6em; margin-right: 8px; }
+  .analogy strong { color: var(--orange); }
+
+  /* ── Info boxes ── */
+  .info-box {
+    background: linear-gradient(135deg, #E3F2FD, #E8F5E9);
+    border-left: 5px solid var(--blue);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .info-box strong { color: var(--blue); }
+
+  .result-box {
+    background: linear-gradient(135deg, #E8F5E9, #F1F8E9);
+    border-left: 5px solid var(--green);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .result-box strong { color: var(--green); }
+
+  .warning-box {
+    background: linear-gradient(135deg, #FFEBEE, #FCE4EC);
+    border-left: 5px solid var(--red);
+    border-radius: 8px;
+    padding: 24px 28px;
+    margin: 24px 0;
+  }
+  .warning-box strong { color: var(--red); }
+
+  /* ── Diagram: 3-level ── */
+  .levels-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 32px 0;
+  }
+  .level-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px 32px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 700px;
+    position: relative;
+  }
+  .level-row.seq { background: rgba(74,144,217,0.12); border: 2px solid var(--blue); }
+  .level-row.frame { background: rgba(46,204,113,0.12); border: 2px solid var(--green); }
+  .level-row.block { background: rgba(231,76,60,0.12); border: 2px solid var(--red); }
+
+  .level-icon {
+    font-size: 2.2em;
+    width: 60px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .level-text h4 { margin: 0 0 4px; font-size: 1.1em; }
+  .level-text p { margin: 0; font-size: 0.95em; opacity: 0.8; }
+
+  .level-arrow {
+    font-size: 1.8em;
+    color: #bbb;
+    text-align: center;
+    padding: 4px 0;
+  }
+
+  /* ── Diagram: relationship cards ── */
+  .rel-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin: 28px 0;
+  }
+  .rel-card {
+    border-radius: 12px;
+    padding: 24px;
+    border: 2px solid #eee;
+    background: white;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .rel-card:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.1); }
+  .rel-card .icon { font-size: 2em; margin-bottom: 8px; }
+  .rel-card h4 { margin: 0 0 8px; font-size: 1.1em; }
+  .rel-card p { font-size: 0.95em; color: #666; margin: 0; }
+
+  .rel-card.gates { border-color: var(--dark); }
+  .rel-card.requires { border-color: var(--blue); }
+  .rel-card.conflicts { border-color: var(--red); }
+  .rel-card.forces { border-color: var(--green); }
+  .rel-card.context { border-color: var(--gray); }
+
+  /* ── Conflict pairs ── */
+  .conflict-pair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  .conflict-item {
+    background: white;
+    border: 2px solid var(--red);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
+    font-size: 0.95em;
+    text-align: center;
+    min-width: 180px;
+  }
+  .conflict-vs {
+    font-size: 1.4em;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin: 28px 0;
+  }
+  .stat {
+    flex: 1;
+    min-width: 140px;
+    text-align: center;
+    padding: 24px 16px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .stat .number {
+    font-size: 2.4em;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat .label {
+    font-size: 0.9em;
+    color: #888;
+    margin-top: 4px;
+  }
+  .stat.blue .number { color: var(--blue); }
+  .stat.green .number { color: var(--green); }
+  .stat.orange .number { color: var(--orange); }
+  .stat.red .number { color: var(--red); }
+
+  /* ── Coverage bar ── */
+  .coverage-visual {
+    margin: 28px 0;
+    padding: 28px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .coverage-visual h4 { margin: 0 0 12px; }
+  .bar-bg {
+    background: #eee;
+    border-radius: 20px;
+    height: 36px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.95em;
+    transition: width 0.8s ease;
+  }
+  .bar-fill.max { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .bar-fill.intra { background: linear-gradient(90deg, var(--blue), var(--purple)); }
+  .bar-fill.mono { background: linear-gradient(90deg, var(--orange), #F39C12); }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 0.85em;
+    color: #888;
+  }
+
+  /* ── Example flow ── */
+  .flow {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    margin: 32px 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .flow-step {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    flex: 1;
+    min-width: 160px;
+    max-width: 220px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .flow-step .step-num {
+    display: inline-block;
+    width: 36px;
+    height: 36px;
+    line-height: 36px;
+    border-radius: 50%;
+    background: var(--dark);
+    color: white;
+    font-weight: 700;
+    font-size: 1em;
+    margin-bottom: 10px;
+  }
+  .flow-step h5 { margin: 0 0 6px; font-size: 1em; }
+  .flow-step p { font-size: 0.85em; color: #666; margin: 0; }
+  .flow-arrow {
+    display: flex;
+    align-items: center;
+    font-size: 1.6em;
+    color: #ccc;
+    padding: 0 4px;
+  }
+
+  /* ── Interactive demo ── */
+  .demo-section {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    margin: 28px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 16px;
+  }
+  @media (max-width: 700px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  .toggle-group { margin-bottom: 12px; }
+  .toggle-group label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: background 0.2s;
+    font-size: 0.95em;
+  }
+  .toggle-group label:hover { background: #f0f0f0; }
+  .toggle-group input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+  }
+  .toggle-group .tool-name { font-weight: 600; }
+  .toggle-group .tool-desc { color: #888; font-size: 0.85em; }
+
+  .demo-result {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 20px;
+    min-height: 200px;
+  }
+  .demo-result h4 { margin: 0 0 12px; color: var(--dark); }
+  .demo-result .status-item {
+    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95em;
+  }
+  .status-on { color: var(--green); }
+  .status-off { color: var(--red); }
+  .status-icon { font-size: 1.1em; width: 20px; text-align: center; }
+
+  /* ── Graph preview ── */
+  .graph-preview {
+    margin: 28px 0;
+    text-align: center;
+  }
+  .graph-preview svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* ── Footer ── */
+  footer {
+    background: var(--dark);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 40px 20px;
+    font-size: 0.9em;
+  }
+  footer a { color: var(--teal); text-decoration: none; }
+
+  /* ── Utils ── */
+  .mt-2 { margin-top: 16px; }
+  .mt-4 { margin-top: 32px; }
+  .mb-2 { margin-bottom: 16px; }
+  .text-center { text-align: center; }
+  .text-muted { color: #888; }
+  code {
+    background: #f0f0f0;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: 'Cascadia Code', 'Fira Code', monospace;
+    font-size: 0.9em;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ HERO ══════════════════════════════════════════ -->
+<div class="hero">
+  <h1>AV2 <span>Tool Graph</span></h1>
+  <p>Как компьютер находит лучшую комбинацию из 136 настроек видеокодека — простым языком</p>
+</div>
+
+<!-- ══════════════════════════ 1. ЧТО ЭТО ТАКОЕ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Что это такое?</h2>
+  <p>
+    Видеокодек <strong>AV2</strong> — это программа, которая сжимает видео. Внутри у неё
+    <strong>136 «рулей»</strong> (переключателей), которые можно включать и выключать.
+    Каждый руль меняет способ сжатия: один улучшает обработку движения, другой — фильтрацию,
+    третий — предсказание цвета и так далее.
+  </p>
+
+  <div class="analogy">
+    <span class="emoji">🎛️</span>
+    <strong>Аналогия:</strong> представьте огромный микшерный пульт с 136 тумблерами.
+    Каждый тумблер включает определённую «фишку» кодека. Но тумблеры — не независимые:
+    некоторые нельзя включить одновременно, некоторые работают только если включён другой,
+    а некоторые автоматически включают соседние.
+  </div>
+
+  <p>
+    Наша задача: <strong>построить карту связей</strong> между всеми этими тумблерами
+    и научиться автоматически находить лучшие комбинации для разных целей.
+  </p>
+
+  <div class="stats-bar">
+    <div class="stat blue">
+      <div class="number">136</div>
+      <div class="label">инструментов</div>
+    </div>
+    <div class="stat orange">
+      <div class="number">63</div>
+      <div class="label">связей между ними</div>
+    </div>
+    <div class="stat green">
+      <div class="number">96.3%</div>
+      <div class="label">максимум покрытия</div>
+    </div>
+    <div class="stat red">
+      <div class="number">5</div>
+      <div class="label">конфликтных пар</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 2. ТРИ УРОВНЯ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Три уровня управления</h2>
+  <p>
+    Не все «рули» одинаковые. Они разделены на три уровня — от глобальных настроек
+    всего видео до настроек каждого отдельного кусочка картинки:
+  </p>
+
+  <div class="levels-diagram">
+    <div class="level-row seq">
+      <div class="level-icon">🏗️</div>
+      <div class="level-text">
+        <h4>Уровень последовательности (87 настроек)</h4>
+        <p>Задаётся один раз на всё видео. Определяет, какие возможности <em>в принципе</em>
+        доступны. Как строительный проект здания — задаёт общую структуру.</p>
+      </div>
+    </div>
+    <div class="level-arrow">⬇️</div>
+    <div class="level-row frame">
+      <div class="level-icon">🖼️</div>
+      <div class="level-text">
+        <h4>Уровень кадра (32 настройки)</h4>
+        <p>Переключается для каждого кадра видео. Можно включить или выключить
+        инструменты для конкретного кадра (но только те, что разрешены уровнем выше).</p>
+      </div>
+    </div>
+    <div class="level-arrow">⬇️</div>
+    <div class="level-row block">
+      <div class="level-icon">🧩</div>
+      <div class="level-text">
+        <h4>Уровень блока (17 настроек)</h4>
+        <p>Решение для каждого маленького кусочка картинки (блока пикселей).
+        Самый детальный уровень — работает только если разрешено и уровнем выше, и кадром.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="analogy">
+    <span class="emoji">🏢</span>
+    <strong>Аналогия:</strong> управляющая компания решает, что в здании <em>может быть</em>
+    кондиционирование (уровень последовательности). Каждый этаж решает, включать ли его сегодня
+    (уровень кадра). Каждая комната сама регулирует температуру (уровень блока) — но только
+    если на этаже кондиционер включён, а в здании вообще проведён.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 3. ТИПЫ СВЯЗЕЙ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Как рули связаны между собой</h2>
+  <p>
+    Между 136 инструментами есть <strong>5 типов связей</strong>.
+    Именно эти связи делают задачу интересной — нельзя просто включить всё подряд.
+  </p>
+
+  <div class="rel-cards">
+    <div class="rel-card gates">
+      <div class="icon">🔓</div>
+      <h4>Разрешение (44 связи)</h4>
+      <p>Руль A <em>разрешает</em> руль B. Без A руль B в принципе невозможно включить.
+      Это основная связь между уровнями: верхний уровень открывает дверь для нижнего.</p>
+    </div>
+    <div class="rel-card requires">
+      <div class="icon">🔗</div>
+      <h4>Зависимость (12 связей)</h4>
+      <p>Руль B <em>нуждается</em> в руле A. Иногда — в нескольких рулях одновременно.
+      Например: «Включи и X, и Y, тогда Z сможет работать».</p>
+    </div>
+    <div class="rel-card conflicts">
+      <div class="icon">⚡</div>
+      <h4>Конфликт (5 связей)</h4>
+      <p>Рули A и B <em>несовместимы</em> — нельзя включить оба одновременно.
+      Приходится выбирать один из двух.</p>
+    </div>
+    <div class="rel-card forces">
+      <div class="icon">🎯</div>
+      <h4>Принуждение (2 связи)</h4>
+      <p>Если включён руль A, то руль B <em>обязан</em> быть в определённом состоянии.
+      Без выбора — автоматически.</p>
+    </div>
+    <div class="rel-card context">
+      <div class="icon">🌍</div>
+      <h4>Контекст (5 правил)</h4>
+      <p>Тип кадра или режим видео автоматически <em>выключает</em> целую группу рулей.
+      Например: в «стоп-кадре» все инструменты движения бесполезны.</p>
+    </div>
+  </div>
+
+  <h3>Примеры каждого типа</h3>
+
+  <div class="info-box">
+    <strong>🔓 Разрешение:</strong>
+    Руль <code>enable_tcq</code> (включить Trellis-квантизацию на уровне видео)
+    разрешает руль <code>allow_tcq</code> (использовать её в конкретном кадре).
+    Если первый выключен — второй недоступен, точка.
+  </div>
+
+  <div class="info-box">
+    <strong>🔗 Зависимость:</strong>
+    Руль <code>enable_tip_refinemv</code> (уточнение вектора движения для TIP)
+    требует <em>одновременно</em>: включённый <code>enable_tip</code>
+    <strong>И</strong> хотя бы один из <code>enable_opfl_refine</code> или <code>enable_refinemv</code>.
+    Это составное условие — не просто «A нужен для B», а «A + (B или C) нужны для D».
+  </div>
+
+  <div class="warning-box">
+    <strong>⚡ Конфликт:</strong> вот все 5 пар, которые не могут работать одновременно:
+  </div>
+
+  <div class="conflict-pair">
+    <div class="conflict-item">Суперблок 256×256</div>
+    <div class="conflict-vs">⚡</div>
+    <div class="conflict-item">Суперблок 128×128</div>
+  </div>
+  <div class="conflict-pair">
+    <div class="conflict-item">CDEF всегда включён<br><small>для skip-блоков</small></div>
+    <div class="conflict-vs">⚡</div>
+    <div class="conflict-item">CDEF всегда выключен<br><small>для skip-блоков</small></div>
+  </div>
+  <div class="conflict-pair">
+    <div class="conflict-item">Optical Flow<br><small>(уточнение потоком)</small></div>
+    <div class="conflict-vs">⚡</div>
+    <div class="conflict-item">RefineMV<br><small>(уточнение вектора)</small></div>
+  </div>
+  <div class="conflict-pair">
+    <div class="conflict-item">BRU<br><small>(обратное обновление)</small></div>
+    <div class="conflict-vs">⚡</div>
+    <div class="conflict-item">TMVP<br><small>(темпоральные векторы)</small></div>
+  </div>
+  <div class="conflict-pair">
+    <div class="conflict-item">Целочисленные MV<br><small>(грубая точность)</small></div>
+    <div class="conflict-vs">⚡</div>
+    <div class="conflict-item">Высокоточные MV<br><small>(1/8 пикселя)</small></div>
+  </div>
+
+  <div class="info-box">
+    <strong>🎯 Принуждение:</strong>
+    Если включён <code>enable_fsc</code> (Forward Skip Coding),
+    то <code>enable_idtx_intra</code> (Identity Transform) автоматически включается —
+    потому что FSC без IDTX физически не имеет смысла.
+  </div>
+
+  <div class="info-box">
+    <strong>🌍 Контекст:</strong>
+    Если кадр — <em>ключевой</em> (первый кадр или «стоп-кадр»), то все инструменты
+    предсказания движения автоматически выключаются (~26 штук). Логично:
+    движение предсказывают относительно <em>предыдущего</em> кадра, а у ключевого
+    предыдущего нет.
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 4. ЗАДАЧА ОПТИМИЗАЦИИ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Как мы находим лучшую комбинацию</h2>
+  <p>
+    Вопрос «какие рули включить?» — это <strong>задача оптимизации с ограничениями</strong>.
+    У нас есть 136 переменных (вкл/выкл), набор правил (связи), и цель — включить максимум.
+  </p>
+
+  <div class="analogy">
+    <span class="emoji">🧩</span>
+    <strong>Аналогия:</strong> представьте головоломку-судоку, только вместо цифр — тумблеры
+    «вкл/выкл», а вместо правил строк и столбцов — правила зависимостей и конфликтов.
+    Мы просим компьютер найти решение, где максимальное число тумблеров включено,
+    но ни одно правило не нарушено.
+  </div>
+
+  <h3>Как это работает пошагово</h3>
+
+  <div class="flow">
+    <div class="flow-step">
+      <div class="step-num">1</div>
+      <h5>Загрузка данных</h5>
+      <p>Читаем описание всех 136 инструментов и 63 связей из файлов</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">2</div>
+      <h5>Построение графа</h5>
+      <p>Строим граф: инструменты = узлы, связи = рёбра</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">3</div>
+      <h5>Формулировка</h5>
+      <p>Переводим правила в математические ограничения для Z3-солвера</p>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="step-num">4</div>
+      <h5>Решение</h5>
+      <p>Z3 перебирает варианты и находит оптимальную комбинацию</p>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <strong>Что такое Z3?</strong> — это «математический решатель» от Microsoft Research.
+    Он умеет решать задачи вида «найди такие значения переменных, чтобы все условия
+    были выполнены, а целевая функция максимальна». Для наших 136 переменных
+    он находит ответ за доли секунды.
+  </div>
+
+  <h3>Ключевая хитрость: стрим ≠ один кадр</h3>
+  <p>
+    Видео — это не один кадр, а <strong>последовательность кадров разных типов</strong>.
+    В ключевом кадре работают одни инструменты (для «картинки с нуля»),
+    в промежуточном — другие (для «движения»). Мы оптимизируем покрытие
+    <em>по всему стриму сразу</em>:
+  </p>
+
+  <div style="display:flex;gap:20px;flex-wrap:wrap;margin:24px 0;">
+    <div style="flex:1;min-width:260px;background:rgba(74,144,217,0.1);border:2px solid var(--blue);border-radius:12px;padding:20px;">
+      <h4 style="color:var(--blue);">🖼️ Ключевой кадр (KEY)</h4>
+      <p style="font-size:0.95em;">Полная картинка «с нуля». Здесь работают intra-инструменты:
+      предсказание внутри кадра, палитра, block copy, DPCM...</p>
+    </div>
+    <div style="flex:1;min-width:260px;background:rgba(231,126,34,0.1);border:2px solid var(--orange);border-radius:12px;padding:20px;">
+      <h4 style="color:var(--orange);">🎬 Промежуточный кадр (INTER)</h4>
+      <p style="font-size:0.95em;">Кодирует отличия от предыдущего кадра. Здесь работают inter-инструменты:
+      векторы движения, TIP, optical flow, compound prediction...</p>
+    </div>
+  </div>
+
+  <p>
+    Инструмент считается «покрытым», если он активен <em>хотя бы в одном</em>
+    типе кадра. Поэтому стрим покрывает больше инструментов, чем любой отдельный кадр.
+  </p>
+</div>
+</section>
+
+<!-- ══════════════════════════ 5. РЕЗУЛЬТАТЫ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Результаты</h2>
+  <p>Вот что наш солвер нашёл для разных сценариев:</p>
+
+  <div class="coverage-visual">
+    <h4>Полный стрим (ключевой + промежуточные кадры)</h4>
+    <div class="bar-bg">
+      <div class="bar-fill max" style="width: 96.3%;">131 / 136 — 96.3%</div>
+    </div>
+    <div class="bar-label"><span>0</span><span>136 инструментов</span></div>
+  </div>
+
+  <div class="coverage-visual">
+    <h4>Только ключевые кадры (без движения)</h4>
+    <div class="bar-bg">
+      <div class="bar-fill intra" style="width: 79.4%;">108 / 136 — 79.4%</div>
+    </div>
+    <div class="bar-label"><span>0</span><span>136 инструментов</span></div>
+  </div>
+
+  <div class="coverage-visual">
+    <h4>Чёрно-белое видео (monochrome)</h4>
+    <div class="bar-bg">
+      <div class="bar-fill mono" style="width: 89.7%;">122 / 136 — 89.7%</div>
+    </div>
+    <div class="bar-label"><span>0</span><span>136 инструментов</span></div>
+  </div>
+
+  <div class="result-box">
+    <strong>Вывод:</strong> при максимальном покрытии всего <strong>5 из 136</strong> инструментов
+    остаются неактивными — и каждый из них выключен по объективной причине (конфликт с более
+    «выгодным» инструментом).
+  </div>
+
+  <h3>Почему 5 инструментов нельзя включить?</h3>
+
+  <div style="overflow-x: auto;">
+  <table style="width:100%;border-collapse:collapse;margin:20px 0;font-size:0.95em;">
+    <thead>
+      <tr style="background:var(--dark);color:white;">
+        <th style="padding:12px 16px;text-align:left;border-radius:8px 0 0 0;">Неактивный инструмент</th>
+        <th style="padding:12px 16px;text-align:left;">Причина</th>
+        <th style="padding:12px 16px;text-align:left;border-radius:0 8px 0 0;">Что выбрано вместо него</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="background:#f9f9f9;">
+        <td style="padding:12px 16px;"><code>single_picture_header</code></td>
+        <td style="padding:12px 16px;">Включение убило бы ~31 inter-инструмент</td>
+        <td style="padding:12px 16px;">Выключен → все inter-инструменты работают</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 16px;"><code>use_128x128_superblock</code></td>
+        <td style="padding:12px 16px;">Конфликт: либо 256×256, либо 128×128</td>
+        <td style="padding:12px 16px;">Выбран 256×256 (больше возможностей)</td>
+      </tr>
+      <tr style="background:#f9f9f9;">
+        <td style="padding:12px 16px;"><code>cdef_on_skip_always_on</code></td>
+        <td style="padding:12px 16px;">Конфликт: «всегда вкл» vs «всегда выкл»</td>
+        <td style="padding:12px 16px;">Выбран «всегда выкл» (оба — легитимный выбор)</td>
+      </tr>
+      <tr>
+        <td style="padding:12px 16px;"><code>use_bru</code></td>
+        <td style="padding:12px 16px;">BRU выключает TMVP (temporal MVP)</td>
+        <td style="padding:12px 16px;">TMVP выбран — у него больше зависимых tools</td>
+      </tr>
+      <tr style="background:#f9f9f9;">
+        <td style="padding:12px 16px;"><code>use_refinemv</code></td>
+        <td style="padding:12px 16px;">Конфликт с Optical Flow на уровне блока</td>
+        <td style="padding:12px 16px;">Optical Flow выбран</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 6. ИНТЕРАКТИВНАЯ ДЕМО ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Попробуйте сами</h2>
+  <p>
+    Включайте и выключайте инструменты — справа увидите, какие tools каскадно
+    включатся или отключатся:
+  </p>
+
+  <div class="demo-section">
+    <div class="demo-grid">
+      <div>
+        <h4 style="margin-bottom:16px;">Переключатели</h4>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="chk_tip" checked onchange="updateDemo()">
+            <div>
+              <span class="tool-name">enable_tip</span><br>
+              <span class="tool-desc">Temporal Interpolation Prediction</span>
+            </div>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="chk_tcq" checked onchange="updateDemo()">
+            <div>
+              <span class="tool-name">enable_tcq</span><br>
+              <span class="tool-desc">Trellis Coded Quantization</span>
+            </div>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="chk_restoration" checked onchange="updateDemo()">
+            <div>
+              <span class="tool-name">enable_restoration</span><br>
+              <span class="tool-desc">Loop Restoration filtering</span>
+            </div>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="chk_bawp" checked onchange="updateDemo()">
+            <div>
+              <span class="tool-name">enable_bawp</span><br>
+              <span class="tool-desc">Block Adaptive Weighted Prediction</span>
+            </div>
+          </label>
+        </div>
+        <div class="toggle-group">
+          <label>
+            <input type="checkbox" id="chk_ext_part" checked onchange="updateDemo()">
+            <div>
+              <span class="tool-name">enable_ext_partitions</span><br>
+              <span class="tool-desc">Extended Partitions</span>
+            </div>
+          </label>
+        </div>
+      </div>
+      <div class="demo-result" id="demo-result">
+        <!-- filled by JS -->
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 7. ВИЗУАЛИЗАЦИЯ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Как выглядит граф</h2>
+  <p>
+    Полный граф содержит 136 узлов и 63 ребра — он слишком большой для одного экрана.
+    Поэтому система умеет генерировать <strong>подграфы</strong> по категориям или
+    деревья зависимостей для конкретного инструмента.
+  </p>
+
+  <div class="graph-preview">
+    <h4 style="margin-bottom: 16px;">Пример: дерево зависимостей TIP (Temporal Interpolation Prediction)</h4>
+    <svg viewBox="0 0 640 420" style="max-width:640px;font-family:'Segoe UI',sans-serif;">
+      <!-- Background -->
+      <rect width="640" height="420" fill="#fafafa" rx="12"/>
+
+      <!-- Level labels -->
+      <text x="20" y="30" font-size="11" fill="#999" font-weight="600">SEQUENCE LEVEL</text>
+      <line x1="150" y1="26" x2="620" y2="26" stroke="#eee" stroke-width="1"/>
+      <text x="20" y="200" font-size="11" fill="#999" font-weight="600">FRAME LEVEL</text>
+      <line x1="130" y1="196" x2="620" y2="196" stroke="#eee" stroke-width="1"/>
+      <text x="20" y="350" font-size="11" fill="#999" font-weight="600">BLOCK LEVEL</text>
+      <line x1="125" y1="346" x2="620" y2="346" stroke="#eee" stroke-width="1"/>
+
+      <!-- Seq nodes -->
+      <rect x="220" y="50" width="200" height="50" rx="8" fill="#E67E22" stroke="#D35400" stroke-width="2"/>
+      <text x="320" y="72" text-anchor="middle" fill="white" font-size="12" font-weight="700">enable_tip</text>
+      <text x="320" y="88" text-anchor="middle" fill="rgba(255,255,255,0.8)" font-size="10">Temporal Interpolation Pred.</text>
+
+      <rect x="40" y="120" width="160" height="40" rx="8" fill="rgba(231,126,34,0.15)" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="120" y="145" text-anchor="middle" fill="#333" font-size="10">enable_tip_hole_fill</text>
+
+      <rect x="240" y="120" width="160" height="40" rx="8" fill="rgba(231,126,34,0.15)" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="320" y="145" text-anchor="middle" fill="#333" font-size="10">enable_tip_refinemv</text>
+
+      <rect x="440" y="120" width="160" height="40" rx="8" fill="rgba(231,126,34,0.15)" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="520" y="145" text-anchor="middle" fill="#333" font-size="10">enable_tip_explicit_qp</text>
+
+      <!-- Seq→seq edges (gates/requires) -->
+      <line x1="280" y1="100" x2="120" y2="120" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+      <line x1="320" y1="100" x2="320" y2="120" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+      <line x1="360" y1="100" x2="520" y2="120" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+
+      <!-- Frame nodes -->
+      <ellipse cx="120" cy="230" rx="95" ry="24" fill="rgba(46,204,113,0.15)" stroke="#2ECC71" stroke-width="1.5"/>
+      <text x="120" y="234" text-anchor="middle" fill="#333" font-size="10">allow_tip_hole_fill</text>
+
+      <ellipse cx="320" cy="230" rx="80" ry="24" fill="rgba(46,204,113,0.15)" stroke="#2ECC71" stroke-width="1.5"/>
+      <text x="320" y="234" text-anchor="middle" fill="#333" font-size="10">tip_frame_mode</text>
+
+      <ellipse cx="520" cy="230" rx="80" ry="24" fill="rgba(46,204,113,0.15)" stroke="#2ECC71" stroke-width="1.5"/>
+      <text x="520" y="234" text-anchor="middle" fill="#333" font-size="10">opfl_refine_type</text>
+
+      <!-- Seq→frame edges -->
+      <line x1="120" y1="160" x2="120" y2="206" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+      <line x1="320" y1="100" x2="320" y2="206" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+
+      <!-- Requires (dashed) to refinemv -->
+      <rect x="475" y="120" width="0" height="0"/>
+      <!-- enable_opfl_refine → seq node -->
+      <rect x="440" y="50" width="170" height="40" rx="8" fill="rgba(231,126,34,0.15)" stroke="#E67E22" stroke-width="1.5"/>
+      <text x="525" y="74" text-anchor="middle" fill="#333" font-size="10">enable_opfl_refine</text>
+      <!-- dashed edge to enable_tip_refinemv -->
+      <line x1="480" y1="90" x2="380" y2="120" stroke="#3498DB" stroke-width="1.5" stroke-dasharray="6,3" marker-end="url(#arrowBlue)"/>
+      <!-- edge from enable_opfl_refine to opfl_refine_type -->
+      <line x1="525" y1="90" x2="520" y2="206" stroke="#333" stroke-width="1.5" marker-end="url(#arrowBlack)"/>
+
+      <!-- Block nodes -->
+      <polygon points="120,365 195,390 120,415 45,390" fill="rgba(231,76,60,0.1)" stroke="#E74C3C" stroke-width="1.5"/>
+      <text x="120" y="394" text-anchor="middle" fill="#333" font-size="10">use_optflow</text>
+
+      <polygon points="320,365 395,390 320,415 245,390" fill="rgba(231,76,60,0.1)" stroke="#E74C3C" stroke-width="1.5"/>
+      <text x="320" y="394" text-anchor="middle" fill="#333" font-size="10">use_refinemv</text>
+
+      <!-- Frame→block edges -->
+      <line x1="520" y1="254" x2="160" y2="370" stroke="#333" stroke-width="1.2" marker-end="url(#arrowBlack)"/>
+      <line x1="520" y1="254" x2="350" y2="370" stroke="#333" stroke-width="1.2" marker-end="url(#arrowBlack)"/>
+
+      <!-- Conflict between optflow and refinemv -->
+      <line x1="195" y1="390" x2="245" y2="390" stroke="#E74C3C" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="220" y="383" text-anchor="middle" fill="#E74C3C" font-size="14" font-weight="700">⚡</text>
+
+      <!-- Legend -->
+      <rect x="20" y="365" width="10" height="2" fill="#333"/>
+      <line x1="20" y1="380" x2="30" y2="380" stroke="#3498DB" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <line x1="20" y1="395" x2="30" y2="395" stroke="#E74C3C" stroke-width="2" stroke-dasharray="3,3"/>
+      <text x="36" y="370" font-size="9" fill="#666">разрешение (gates)</text>
+      <text x="36" y="384" font-size="9" fill="#666">зависимость (requires)</text>
+      <text x="36" y="398" font-size="9" fill="#666">конфликт</text>
+
+      <!-- Arrow markers -->
+      <defs>
+        <marker id="arrowBlack" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#333"/>
+        </marker>
+        <marker id="arrowBlue" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+          <polygon points="0 0, 8 3, 0 6" fill="#3498DB"/>
+        </marker>
+      </defs>
+    </svg>
+    <p class="text-muted mt-2" style="font-size: 0.85em;">
+      Формы: ▭ = sequence, ⬭ = frame, ◇ = block. Оранжевые = inter-категория.
+    </p>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 8. ЗАПРОСЫ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Что можно спросить у системы</h2>
+  <p>Система работает через командную строку. Вот основные вопросы, которые ей можно задать:</p>
+
+  <div class="rel-cards" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+    <div class="rel-card" style="border-color: var(--green);">
+      <div class="icon">🏆</div>
+      <h4>Максимальное покрытие</h4>
+      <p>«Найди комбинацию, где включено максимум рулей»
+      <br><code style="font-size:0.8em;">max-coverage</code></p>
+    </div>
+    <div class="rel-card" style="border-color: var(--blue);">
+      <div class="icon">🔍</div>
+      <h4>Информация о tool</h4>
+      <p>«Что нужно для работы инструмента X? Кто от него зависит? С кем он конфликтует?»
+      <br><code style="font-size:0.8em;">query enable_tip</code></p>
+    </div>
+    <div class="rel-card" style="border-color: var(--red);">
+      <div class="icon">💥</div>
+      <h4>Каскад отключения</h4>
+      <p>«Если я выключу X — что ещё отключится?»
+      <br><code style="font-size:0.8em;">what-if -d enable_tip</code></p>
+    </div>
+    <div class="rel-card" style="border-color: var(--purple);">
+      <div class="icon">📊</div>
+      <h4>Визуализация</h4>
+      <p>«Покажи граф зависимостей для inter-категории с подсветкой решения»
+      <br><code style="font-size:0.8em;">visualize --category inter</code></p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- ══════════════════════════ 9. РЕЗЮМЕ ══════════════════════════ -->
+<section>
+<div class="container">
+  <h2>Итого</h2>
+
+  <div style="display:grid;grid-template-columns:60px 1fr;gap:16px;align-items:start;margin:24px 0;">
+    <div style="font-size:2em;text-align:center;">📋</div>
+    <div>
+      <strong>Мы взяли спецификацию</strong> видеокодека AV2 — 43 000 строк HTML —
+      и извлекли из неё все 136 настроек и все связи между ними.
+    </div>
+
+    <div style="font-size:2em;text-align:center;">🕸️</div>
+    <div>
+      <strong>Построили граф</strong> — структуру данных, где инструменты — это узлы,
+      а связи — рёбра. Граф разделён на 3 уровня и 8 категорий.
+    </div>
+
+    <div style="font-size:2em;text-align:center;">🧮</div>
+    <div>
+      <strong>Подключили математический солвер</strong> (Z3), который умеет находить
+      оптимальные комбинации с учётом всех ограничений за доли секунды.
+    </div>
+
+    <div style="font-size:2em;text-align:center;">🎬</div>
+    <div>
+      <strong>Учли структуру видео</strong> — стрим состоит из кадров разных типов,
+      и разные инструменты работают в разных кадрах. Оптимизация идёт по всему стриму.
+    </div>
+
+    <div style="font-size:2em;text-align:center;">✅</div>
+    <div>
+      <strong>Результат:</strong> из 136 инструментов можно одновременно активировать
+      131 (96.3%). Оставшиеся 5 неактивны из-за неизбежных конфликтов.
+    </div>
+  </div>
+
+  <div class="result-box" style="text-align:center; font-size: 1.1em;">
+    Теперь, имея описание нужного видеострима, система может автоматически
+    подобрать оптимальный набор настроек энкодера.
+  </div>
+</div>
+</section>
+
+<footer>
+  <p>AV2 Tool Graph &bull; Основано на AV2 Spec Draft (январь 2025)</p>
+  <p>Построено с помощью Python, NetworkX, Z3 Solver и Graphviz</p>
+</footer>
+
+<script>
+// Interactive demo logic
+const dependencies = {
+  enable_tip: {
+    gates: ['tip_frame_mode', 'allow_tip_hole_fill', 'enable_tip_hole_fill',
+            'enable_tip_refinemv', 'enable_tip_explicit_qp', 'disable_tip_output'],
+    label: 'Temporal Interpolation Prediction'
+  },
+  enable_tcq: {
+    gates: ['allow_tcq', 'choose_tcq_per_frame'],
+    label: 'Trellis Coded Quantization'
+  },
+  enable_restoration: {
+    gates: ['use_wiener_ns', 'use_pc_wiener', 'lr_tools_disable_y_pc_wiener',
+            'lr_tools_disable_y_wiener_nonsep', 'lr_tools_uv_present'],
+    label: 'Loop Restoration'
+  },
+  enable_bawp: {
+    gates: ['allow_bawp', 'use_bawp_block', 'use_bawp_chroma'],
+    label: 'Block Adaptive Weighted Prediction'
+  },
+  enable_ext_partitions: {
+    gates: ['enable_uneven_4way_partitions'],
+    label: 'Extended Partitions'
+  }
+};
+
+const friendlyNames = {
+  tip_frame_mode: 'TIP Frame Mode',
+  allow_tip_hole_fill: 'Allow TIP Hole Fill',
+  enable_tip_hole_fill: 'TIP Hole Fill',
+  enable_tip_refinemv: 'TIP MV Refinement',
+  enable_tip_explicit_qp: 'TIP Explicit QP',
+  disable_tip_output: 'Disable TIP Output',
+  allow_tcq: 'Allow TCQ (frame)',
+  choose_tcq_per_frame: 'TCQ Per Frame',
+  use_wiener_ns: 'Wiener Non-Separable',
+  use_pc_wiener: 'PC-Wiener',
+  lr_tools_disable_y_pc_wiener: 'LR Disable Y PC-Wiener',
+  lr_tools_disable_y_wiener_nonsep: 'LR Disable Y Wiener NonSep',
+  lr_tools_uv_present: 'LR Tools UV Present',
+  allow_bawp: 'Allow BAWP (frame)',
+  use_bawp_block: 'Use BAWP (block)',
+  use_bawp_chroma: 'Use BAWP Chroma',
+  enable_uneven_4way_partitions: 'Uneven 4-Way Partitions'
+};
+
+function updateDemo() {
+  const result = document.getElementById('demo-result');
+  let html = '<h4>Каскадный эффект</h4>';
+
+  const checks = {
+    enable_tip: document.getElementById('chk_tip').checked,
+    enable_tcq: document.getElementById('chk_tcq').checked,
+    enable_restoration: document.getElementById('chk_restoration').checked,
+    enable_bawp: document.getElementById('chk_bawp').checked,
+    enable_ext_partitions: document.getElementById('chk_ext_part').checked,
+  };
+
+  let totalOn = 0;
+  let totalOff = 0;
+
+  for (const [parentId, parentOn] of Object.entries(checks)) {
+    const dep = dependencies[parentId];
+    html += `<div style="margin-top:12px;font-weight:600;font-size:0.9em;color:${parentOn ? '#2ECC71' : '#E74C3C'}">`;
+    html += `${parentOn ? '✅' : '❌'} ${parentId}`;
+    html += '</div>';
+
+    for (const childId of dep.gates) {
+      const childOn = parentOn;
+      const name = friendlyNames[childId] || childId;
+      if (childOn) totalOn++; else totalOff++;
+      html += `<div class="status-item" style="padding-left:24px;">`;
+      html += `<span class="status-icon">${childOn ? '🟢' : '🔴'}</span>`;
+      html += `<span class="${childOn ? 'status-on' : 'status-off'}">${name}</span>`;
+      html += `</div>`;
+    }
+  }
+
+  html += `<div style="margin-top:16px;padding-top:12px;border-top:1px solid #ddd;font-size:0.9em;">`;
+  html += `<span style="color:#2ECC71;font-weight:600;">🟢 ${totalOn} включены</span> &nbsp;&bull;&nbsp; `;
+  html += `<span style="color:#E74C3C;font-weight:600;">🔴 ${totalOff} отключены каскадно</span>`;
+  html += `</div>`;
+
+  result.innerHTML = html;
+}
+
+// Initialize demo
+updateDemo();
+</script>
+
+</body>
+</html>

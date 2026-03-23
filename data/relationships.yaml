@@ -1,0 +1,782 @@
+# AV2/AVM Codec Tool Relationships
+# Types: gates, requires, conflicts, forces, context
+
+relationships:
+  # ============================================================
+  # HIERARCHICAL GATING (seq → frame → block)
+  # ============================================================
+
+  # --- Partition gates ---
+  - type: gates
+    source: enable_sdp
+    target: enable_extended_sdp
+    notes: "enable_extended_sdp only read if enable_sdp=1"
+
+  - type: gates
+    source: enable_ext_partitions
+    target: enable_uneven_4way_partitions
+    notes: "enable_uneven_4way only read if enable_ext_partitions=1"
+
+  # --- Segment gates ---
+  - type: gates
+    source: seq_seg_info_present_flag
+    target: seq_allow_seg_info_change
+    notes: "seq_allow_seg_info_change only read if seq_seg_info_present_flag=1"
+
+  - type: gates
+    source: seq_tile_info_present_flag
+    target: allow_tile_info_change
+    notes: "allow_tile_info_change only read if seq_tile_info_present_flag=1"
+
+  # --- Intra gates ---
+  - type: gates
+    source: enable_dip
+    target: use_dip
+    notes: "use_dip only signaled if enable_dip=1"
+
+  # --- Inter seq → frame gates ---
+  - type: gates
+    source: seq_enabled_motion_mode_interintra
+    target: frame_enabled_motion_mode_interintra
+    notes: "Frame INTERINTRA gated by seq INTERINTRA"
+
+  - type: gates
+    source: seq_enabled_motion_mode_localwarp
+    target: frame_enabled_motion_mode_localwarp
+    notes: "Frame LOCALWARP gated by seq LOCALWARP"
+
+  - type: gates
+    source: seq_enabled_motion_mode_extendwarp
+    target: frame_enabled_motion_mode_extendwarp
+    notes: "Frame EXTENDWARP gated by seq EXTENDWARP"
+
+  - type: gates
+    source: seq_enabled_motion_mode_deltawarp
+    target: frame_enabled_motion_mode_deltawarp
+    notes: "Frame DELTAWARP gated by seq DELTAWARP"
+
+  - type: gates
+    source: enable_masked_compound
+    target: use_refinemv
+    notes: "Compound prediction tools gated by enable_masked_compound (indirectly)"
+
+  - type: gates
+    source: enable_ref_frame_mvs
+    target: use_ref_frame_mvs
+    notes: "Frame use_ref_frame_mvs gated by seq enable_ref_frame_mvs"
+
+  - type: gates
+    source: enable_bawp
+    target: allow_bawp
+    notes: "Frame allow_bawp gated by seq enable_bawp"
+
+  - type: gates
+    source: enable_tip
+    target: tip_frame_mode
+    notes: "TIP frame mode gated by seq enable_tip"
+
+  - type: gates
+    source: enable_tip
+    target: allow_tip_hole_fill
+    notes: "TIP hole fill gated by enable_tip"
+
+  - type: gates
+    source: enable_tip_hole_fill
+    target: allow_tip_hole_fill
+    notes: "Frame allow_tip_hole_fill gated by seq enable_tip_hole_fill"
+
+  - type: gates
+    source: enable_opfl_refine
+    target: opfl_refine_type
+    notes: "Frame opfl_refine_type gated by seq enable_opfl_refine!=0"
+
+  - type: gates
+    source: enable_bru
+    target: use_bru
+    notes: "Frame use_bru gated by seq enable_bru"
+
+  - type: gates
+    source: enable_global_motion
+    target: use_global_motion
+    notes: "Frame use_global_motion gated by seq enable_global_motion"
+
+  - type: gates
+    source: enable_lf_sub_pu
+    target: allow_lf_sub_pu
+    notes: "Frame allow_lf_sub_pu gated by seq enable_lf_sub_pu"
+
+  - type: gates
+    source: enable_tcq
+    target: allow_tcq
+    notes: "Frame allow_tcq gated by seq enable_tcq"
+
+  - type: gates
+    source: enable_parity_hiding
+    target: allow_parity_hiding
+    notes: "Frame allow_parity_hiding gated by seq enable_parity_hiding"
+
+  - type: gates
+    source: enable_avg_cdf
+    target: avg_cdf_type
+    notes: "avg_cdf_type only read if enable_avg_cdf=1"
+
+  # --- Inter frame → block gates ---
+  - type: gates
+    source: frame_enabled_motion_mode_localwarp
+    target: use_local_warp
+    notes: "Block use_local_warp gated by frame LOCALWARP"
+
+  - type: gates
+    source: frame_enabled_motion_mode_extendwarp
+    target: use_extend_warp
+    notes: "Block use_extend_warp gated by frame EXTENDWARP"
+
+  - type: gates
+    source: frame_enabled_motion_mode_deltawarp
+    target: warp_mv
+    notes: "Block warp_mv gated by frame DELTAWARP + allow_warpmv_mode"
+
+  - type: gates
+    source: allow_warpmv_mode
+    target: warp_mv
+    notes: "Block warp_mv also gated by allow_warpmv_mode"
+
+  - type: gates
+    source: allow_bawp
+    target: use_bawp_block
+    notes: "Block use_bawp gated by frame allow_bawp"
+
+  - type: gates
+    source: use_bawp_block
+    target: use_bawp_chroma
+    notes: "use_bawp_chroma only read if use_bawp=1 and HasChroma"
+
+  - type: gates
+    source: enable_opfl_refine
+    target: use_optflow
+    notes: "Block use_optflow gated by seq enable_opfl_refine!=0"
+
+  - type: gates
+    source: enable_refinemv
+    target: use_refinemv
+    notes: "Block use_refinemv gated by seq enable_refinemv"
+
+  - type: gates
+    source: enable_adaptive_mvd
+    target: use_amvd
+    notes: "Block use_amvd gated by seq enable_adaptive_mvd"
+
+  - type: gates
+    source: skip_mode_present
+    target: skip_mode
+    notes: "Block skip_mode gated by frame skip_mode_present"
+
+  # --- MV precision chain ---
+  - type: gates
+    source: force_integer_mv
+    target: use_qtr_precision_mv
+    notes: "use_qtr_precision_mv gated by !force_integer_mv"
+
+  - type: gates
+    source: use_qtr_precision_mv
+    target: allow_high_precision_mv
+    notes: "allow_high_precision_mv gated by use_qtr_precision_mv"
+
+  # --- IBC local/global gating ---
+  - type: gates
+    source: allow_intrabc
+    target: allow_local_intrabc
+    notes: "allow_local_intrabc gated by allow_intrabc"
+
+  - type: gates
+    source: allow_global_intrabc
+    target: allow_local_intrabc
+    notes: "allow_local_intrabc also gated by allow_global_intrabc"
+
+  # --- Compound TIP requires (additional direct edges) ---
+  - type: gates
+    source: enable_lf_sub_pu
+    target: enable_tip_explicit_qp
+    notes: "enable_tip_explicit_qp requires enable_lf_sub_pu (part of compound condition)"
+
+  - type: gates
+    source: enable_opfl_refine
+    target: enable_tip_refinemv
+    notes: "enable_tip_refinemv gated by enable_opfl_refine (part of OR condition)"
+
+  - type: gates
+    source: enable_refinemv
+    target: enable_tip_refinemv
+    notes: "enable_tip_refinemv gated by enable_refinemv (part of OR condition)"
+
+  # --- TCQ → parity hiding (additional direct edge) ---
+  - type: gates
+    source: choose_tcq_per_frame
+    target: enable_parity_hiding
+    notes: "enable_parity_hiding gated by choose_tcq_per_frame (inverted: tcq&&!choose→parity=0)"
+
+  # --- SCC gates (full chain: 5.4.6 → 5.18) ---
+  - type: gates
+    source: seq_force_screen_content_tools
+    target: allow_screen_content_tools
+    notes: "allow_screen_content_tools derived from seq_force_screen_content_tools"
+
+  - type: gates
+    source: seq_force_screen_content_tools
+    target: seq_choose_integer_mv
+    notes: "seq_choose_integer_mv only read when seq_force_screen_content_tools > 0"
+
+  - type: gates
+    source: seq_force_integer_mv
+    target: force_integer_mv
+    notes: "force_integer_mv derived from seq_force_integer_mv at frame level"
+
+  - type: gates
+    source: allow_screen_content_tools
+    target: force_integer_mv
+    notes: "force_integer_mv only available when allow_screen_content_tools=1"
+
+  - type: gates
+    source: allow_screen_content_tools
+    target: allow_intrabc
+    notes: "allow_intrabc only if allow_screen_content_tools=1"
+
+  - type: gates
+    source: allow_intrabc
+    target: allow_global_intrabc
+    notes: "allow_global_intrabc gated by allow_intrabc"
+
+  - type: gates
+    source: allow_intrabc
+    target: use_intrabc
+    notes: "Block use_intrabc gated by frame allow_intrabc"
+
+  - type: gates
+    source: use_intrabc
+    target: morph_pred
+    notes: "morph_pred only available when use_intrabc=1"
+
+  # --- Filter gates ---
+  - type: gates
+    source: enable_cdef
+    target: cdef_on_skip_txfm_frame_enable
+    notes: "Frame CDEF on skip gated by seq enable_cdef"
+
+  - type: gates
+    source: enable_gdf
+    target: use_gdf_block
+    notes: "Block use_gdf gated by seq enable_gdf"
+
+  - type: gates
+    source: enable_restoration
+    target: use_wiener_ns
+    notes: "Block use_wiener_ns gated by seq enable_restoration"
+
+  - type: gates
+    source: enable_restoration
+    target: use_pc_wiener
+    notes: "Block use_pc_wiener gated by seq enable_restoration"
+
+  - type: gates
+    source: enable_restoration
+    target: lr_tools_disable_y_pc_wiener
+    notes: "LR disable flags only read if enable_restoration=1"
+
+  - type: gates
+    source: enable_restoration
+    target: lr_tools_disable_y_wiener_nonsep
+    notes: "LR disable flags only read if enable_restoration=1"
+
+  - type: gates
+    source: enable_restoration
+    target: lr_tools_uv_present
+    notes: "LR UV present only read if enable_restoration=1"
+
+  # --- TCQ → choose_tcq_per_frame gate ---
+  - type: gates
+    source: enable_tcq
+    target: choose_tcq_per_frame
+    notes: "choose_tcq_per_frame only read if enable_tcq=1"
+
+  # ============================================================
+  # DEPENDENCIES (requires)
+  # ============================================================
+
+  - type: requires
+    source: enable_sdp
+    target: enable_extended_sdp
+    notes: "enable_extended_sdp requires enable_sdp=1"
+
+  - type: requires
+    source: enable_ext_partitions
+    target: enable_uneven_4way_partitions
+    notes: "enable_uneven_4way requires enable_ext_partitions=1"
+
+  - type: requires
+    source: seq_enabled_motion_mode_deltawarp
+    target: enable_six_param_warp_delta
+    notes: "6-param warp delta requires DELTAWARP mode enabled"
+
+  - type: requires
+    source: enable_ref_frame_mvs
+    target: reduced_ref_frame_mvs_mode
+    notes: "reduced_ref_frame_mvs_mode requires enable_ref_frame_mvs=1"
+
+  - type: requires
+    source: enable_tip
+    target: disable_tip_output
+    notes: "disable_tip_output requires enable_tip=1"
+
+  - type: requires
+    source: enable_tip
+    target: enable_tip_hole_fill
+    notes: "enable_tip_hole_fill requires enable_tip=1"
+
+  - type: requires
+    source: enable_tip
+    target: enable_tip_refinemv
+    condition:
+      also_requires_any:
+        - { tool: enable_opfl_refine, op: "!=", value: 0 }
+        - { tool: enable_refinemv, op: "==", value: 1 }
+    notes: "enable_tip_refinemv requires enable_tip AND (enable_opfl_refine!=0 OR enable_refinemv)"
+
+  - type: requires
+    source: enable_tip
+    target: enable_tip_explicit_qp
+    condition:
+      also_requires_all:
+        - { tool: enable_lf_sub_pu, op: "==", value: 1 }
+    notes: "enable_tip_explicit_qp requires EnableTipOutput AND enable_lf_sub_pu"
+
+  - type: requires
+    source: enable_tcq
+    target: choose_tcq_per_frame
+    notes: "choose_tcq_per_frame requires enable_tcq=1"
+
+  - type: requires
+    source: seq_seg_info_present_flag
+    target: seq_allow_seg_info_change
+    notes: "seq_allow_seg_info_change requires seq_seg_info_present_flag=1"
+
+  - type: requires
+    source: seq_tile_info_present_flag
+    target: allow_tile_info_change
+    notes: "allow_tile_info_change requires seq_tile_info_present_flag=1"
+
+  - type: requires
+    source: frame_enabled_motion_mode_deltawarp
+    target: allow_warpmv_mode
+    notes: "allow_warpmv_mode requires frame DELTAWARP mode enabled"
+
+  # ============================================================
+  # CONFLICTS (mutual exclusions)
+  # ============================================================
+
+  - type: conflicts
+    source: use_256x256_superblock
+    target: use_128x128_superblock
+    conflict_type: mutex
+    notes: "use_128x128 only read when use_256x256=0; mutual exclusion"
+
+  - type: conflicts
+    source: cdef_on_skip_txfm_always_on
+    target: cdef_on_skip_txfm_disabled
+    conflict_type: mutex
+    notes: "cdef_on_skip: always_on and disabled are mutually exclusive"
+
+  - type: conflicts
+    source: use_bru
+    target: use_ref_frame_mvs
+    conflict_type: force_off
+    notes: "use_bru=1 forces use_ref_frame_mvs=0 in same frame"
+
+  - type: conflicts
+    source: force_integer_mv
+    target: allow_high_precision_mv
+    conflict_type: force_off
+    notes: "force_integer_mv=1 forces allow_high_precision_mv=0"
+
+  - type: conflicts
+    source: use_optflow
+    target: use_refinemv
+    conflict_type: mutex
+    notes: "Block-level: compound can use optflow or refinemv but not both"
+
+  # --- Block-level motion mode mutual exclusions ---
+  - type: conflicts
+    source: use_local_warp
+    target: use_extend_warp
+    conflict_type: mutex
+    notes: "Block can use at most one motion mode"
+
+  - type: conflicts
+    source: use_local_warp
+    target: warp_mv
+    conflict_type: mutex
+    notes: "Block can use at most one motion mode"
+
+  - type: conflicts
+    source: use_extend_warp
+    target: warp_mv
+    conflict_type: mutex
+    notes: "Block can use at most one motion mode"
+
+  # --- BAWP kills all motion modes ---
+  - type: conflicts
+    source: use_bawp_block
+    target: use_local_warp
+    conflict_type: force_off
+    notes: "use_bawp=1 disables ALL motion modes (motion_mode_allowed returns 0)"
+
+  - type: conflicts
+    source: use_bawp_block
+    target: use_extend_warp
+    conflict_type: force_off
+    notes: "use_bawp=1 disables ALL motion modes"
+
+  - type: conflicts
+    source: use_bawp_block
+    target: warp_mv
+    conflict_type: force_off
+    notes: "use_bawp=1 disables ALL motion modes"
+
+  # --- use_optflow forces COMPOUND_AVERAGE (kills masked compound at block) ---
+  - type: conflicts
+    source: use_optflow
+    target: use_local_warp
+    conflict_type: force_off
+    notes: "use_optflow prevents LOCALWARP for compound blocks"
+
+  # --- use_intrabc blocks DIP, BAWP, FSC at block level ---
+  - type: conflicts
+    source: use_intrabc
+    target: use_dip
+    conflict_type: force_off
+    notes: "use_intrabc=1 prevents DIP (use_dip forced 0)"
+
+  # --- allow_tcq=1 forces allow_parity_hiding=0 at frame level ---
+  - type: conflicts
+    source: allow_tcq
+    target: allow_parity_hiding
+    conflict_type: force_off
+    notes: "Frame-level: allow_tcq=1 forces allow_parity_hiding=0"
+
+  # --- allow_screen_content_tools disables mvd_sign_derive ---
+  - type: conflicts
+    source: allow_screen_content_tools
+    target: enable_mvd_sign_derive
+    conflict_type: force_off
+    notes: "mvd_sign_derive not allowed when allow_screen_content_tools=1"
+
+  # --- disable_drl_reorder and constrain_drl_reorder exclusion ---
+  - type: conflicts
+    source: disable_drl_reorder
+    target: constrain_drl_reorder
+    conflict_type: force_off
+    notes: "constrain_drl_reorder only read if disable_drl_reorder=0"
+
+  # --- force_integer_mv kills warp modes ---
+  - type: conflicts
+    source: force_integer_mv
+    target: use_local_warp
+    conflict_type: force_off
+    notes: "force_integer_mv=1 disables LOCALWARP (AllowedMotionModes[LOCALWARP]=0)"
+
+  - type: conflicts
+    source: force_integer_mv
+    target: use_extend_warp
+    conflict_type: force_off
+    notes: "force_integer_mv=1 disables EXTENDWARP"
+
+  # --- use_intrabc blocks BAWP at block level ---
+  - type: conflicts
+    source: use_intrabc
+    target: use_bawp_block
+    conflict_type: force_off
+    notes: "use_intrabc=1 prevents use_bawp (different coding path)"
+
+  # --- skip_mode kills motion modes and BAWP ---
+  - type: conflicts
+    source: skip_mode
+    target: use_local_warp
+    conflict_type: force_off
+    notes: "skip_mode=1 disables all motion modes"
+
+  - type: conflicts
+    source: skip_mode
+    target: use_extend_warp
+    conflict_type: force_off
+    notes: "skip_mode=1 disables all motion modes"
+
+  - type: conflicts
+    source: skip_mode
+    target: warp_mv
+    conflict_type: force_off
+    notes: "skip_mode=1 disables all motion modes"
+
+  - type: conflicts
+    source: skip_mode
+    target: use_bawp_block
+    conflict_type: force_off
+    notes: "skip_mode=1 disables BAWP"
+
+  # --- skip_mode kills use_optflow ---
+  - type: conflicts
+    source: skip_mode
+    target: use_optflow
+    conflict_type: force_off
+    notes: "skip_mode=1 forces use_optflow=0"
+
+  - type: conflicts
+    source: skip_mode
+    target: use_refinemv
+    conflict_type: force_off
+    notes: "skip_mode=1 forces use_refinemv=0"
+
+  - type: conflicts
+    source: skip_mode
+    target: use_amvd
+    conflict_type: force_off
+    notes: "skip_mode=1 disables AMVD"
+
+  # --- use_optflow / use_refinemv restrict AMVD compound options ---
+  - type: conflicts
+    source: use_optflow
+    target: use_amvd
+    conflict_type: force_off
+    notes: "use_optflow forces COMPOUND_AVERAGE, restricting AMVD compound options"
+
+  - type: conflicts
+    source: use_refinemv
+    target: use_amvd
+    conflict_type: force_off
+    notes: "use_refinemv (switchable) forces COMPOUND_AVERAGE"
+
+  # --- equal_ac_dc_q=1 kills delta Q flags ---
+  - type: conflicts
+    source: equal_ac_dc_q
+    target: y_dc_delta_q_enabled
+    conflict_type: force_off
+    notes: "equal_ac_dc_q=1 prevents reading y_dc_delta_q_enabled"
+
+  - type: conflicts
+    source: equal_ac_dc_q
+    target: uv_dc_delta_q_enabled
+    conflict_type: force_off
+    notes: "equal_ac_dc_q=1 prevents reading uv_dc_delta_q_enabled"
+
+  - type: conflicts
+    source: equal_ac_dc_q
+    target: uv_ac_delta_q_enabled
+    conflict_type: force_off
+    notes: "equal_ac_dc_q=1 prevents reading uv_ac_delta_q_enabled"
+
+  # ============================================================
+  # FORCES (A=1 forces B to specific value)
+  # ============================================================
+
+  - type: forces
+    source: enable_fsc
+    target: enable_idtx_intra
+    forced_value: 1
+    notes: "enable_fsc=1 forces enable_idtx_intra=1"
+
+  # Conditional force: enable_tcq=1 AND choose_tcq_per_frame=0 => enable_parity_hiding=0
+  - type: forces
+    source: enable_tcq
+    target: enable_parity_hiding
+    forced_value: 0
+    condition:
+      also_requires_all:
+        - { tool: choose_tcq_per_frame, op: "==", value: 0 }
+    notes: "enable_tcq=1 AND choose_tcq_per_frame=0 forces enable_parity_hiding=0"
+
+  # single_picture_header_flag=1 forces avg_cdf on
+  - type: forces
+    source: single_picture_header_flag
+    target: enable_avg_cdf
+    forced_value: 1
+    notes: "single_picture_header_flag=1 forces enable_avg_cdf=1"
+
+  - type: forces
+    source: single_picture_header_flag
+    target: avg_cdf_type
+    forced_value: 1
+    notes: "single_picture_header_flag=1 forces avg_cdf_type=1"
+
+  # force_integer_mv=1 forces warp_mv=1 (when in warp mode, only WARPMV allowed)
+  - type: forces
+    source: force_integer_mv
+    target: warp_mv
+    forced_value: 1
+    notes: "force_integer_mv=1 forces warp_mv=1 (WARPMV, not WARP_NEWMV)"
+
+  # ============================================================
+  # CONTEXT RULES (frame type / color / lossless constraints)
+  # ============================================================
+
+context_rules:
+  - context_variable: single_picture_header_flag
+    context_value: true
+    kills_tools:
+      - seq_enabled_motion_mode_interintra
+      - seq_enabled_motion_mode_localwarp
+      - seq_enabled_motion_mode_extendwarp
+      - seq_enabled_motion_mode_deltawarp
+      - seq_frame_motion_modes_present_flag
+      - enable_six_param_warp_delta
+      - enable_masked_compound
+      - enable_ref_frame_mvs
+      - reduced_ref_frame_mvs_mode
+      - enable_refmvbank
+      - enable_tip
+      - disable_tip_output
+      - enable_tip_hole_fill
+      - enable_tip_explicit_qp
+      - enable_tip_refinemv
+      - enable_mv_traj
+      - enable_bawp
+      - enable_cwp
+      - enable_imp_msk_bld
+      - enable_lf_sub_pu
+      - enable_opfl_refine
+      - enable_refinemv
+      - enable_bru
+      - enable_adaptive_mvd
+      - enable_mvd_sign_derive
+      - enable_flex_mvres
+      - enable_global_motion
+      - enable_short_refresh_frame_flags
+      - enable_inter_ddt
+      - enable_extended_sdp
+      - enable_inter_ist
+      - choose_tcq_per_frame
+      - disable_drl_reorder
+      - constrain_drl_reorder
+      - explicit_ref_frame_map
+      - explicit_num_ref_frames
+      - allow_frame_max_drl_bits
+      - allow_frame_max_bvp_drl_bits
+      - num_same_ref_compound
+      - cdef_on_skip_txfm_always_on
+      - cdef_on_skip_txfm_disabled
+      - seq_choose_screen_content_tools
+      - seq_choose_integer_mv
+    notes: "Still picture mode disables all inter tools and many others"
+
+  - context_variable: FrameIsIntra
+    context_value: true
+    kills_tools:
+      - allow_bawp
+      - allow_warpmv_mode
+      - allow_lf_sub_pu
+      - use_bru
+      - use_ref_frame_mvs
+      - use_qtr_precision_mv
+      - use_global_motion
+      - allow_high_precision_mv
+      - frame_enabled_motion_mode_interintra
+      - frame_enabled_motion_mode_localwarp
+      - frame_enabled_motion_mode_extendwarp
+      - frame_enabled_motion_mode_deltawarp
+      - tip_frame_mode
+      - opfl_refine_type
+      - skip_mode_present
+      - interpolation_filter
+      - is_filter_switchable
+      - use_amvd
+      - use_optflow
+      - use_refinemv
+      - use_bawp_block
+      - use_bawp_chroma
+      - use_local_warp
+      - use_extend_warp
+      - warp_mv
+      - skip_mode
+      - allow_tip_hole_fill
+    enables_tools:
+      - use_dip
+      - use_dpcm_y
+      - use_dpcm_uv
+      - use_intrabc
+      - morph_pred
+      - allow_intrabc
+      - allow_global_intrabc
+      - allow_local_intrabc
+    notes: "Intra frames: only intra/SCC tools available"
+
+  - context_variable: FrameIsInter
+    context_value: true
+    kills_tools:
+      - allow_intrabc
+      - allow_global_intrabc
+      - allow_local_intrabc
+      - use_intrabc
+      - use_dip
+      - use_dpcm_y
+      - use_dpcm_uv
+      - morph_pred
+    enables_tools:
+      - allow_bawp
+      - allow_warpmv_mode
+      - allow_high_precision_mv
+      - use_bru
+      - use_ref_frame_mvs
+      - use_global_motion
+      - tip_frame_mode
+      - skip_mode_present
+      - use_amvd
+      - use_optflow
+      - use_refinemv
+      - use_bawp_block
+      - use_bawp_chroma
+      - use_local_warp
+      - use_extend_warp
+      - warp_mv
+      - skip_mode
+      - allow_lf_sub_pu
+      - allow_tip_hole_fill
+      - use_qtr_precision_mv
+      - frame_enabled_motion_mode_interintra
+      - frame_enabled_motion_mode_localwarp
+      - frame_enabled_motion_mode_extendwarp
+      - frame_enabled_motion_mode_deltawarp
+      - opfl_refine_type
+      - interpolation_filter
+      - is_filter_switchable
+    notes: "Inter frames: inter tools available, intra block-level tools off"
+
+  - context_variable: Monochrome
+    context_value: true
+    kills_tools:
+      - enable_sdp
+      - enable_extended_sdp
+      - enable_cfl_intra
+      - enable_mhccp
+      - enable_cctx
+      - enable_chroma_dctonly
+      - separate_uv_delta_q
+      - use_dpcm_uv
+      - use_bawp_chroma
+      - uv_dc_delta_q_enabled
+      - uv_ac_delta_q_enabled
+      - lr_tools_uv_present
+    notes: "Monochrome kills all chroma-dependent tools"
+
+  - context_variable: CodedLossless
+    context_value: true
+    kills_tools:
+      - enable_gdf
+      - enable_restoration
+      - enable_ccso
+      - enable_cdef
+      - use_gdf_block
+      - use_wiener_ns
+      - use_pc_wiener
+      - allow_tcq
+      - allow_parity_hiding
+      - cdef_on_skip_txfm_frame_enable
+      - enable_cctx
+      - delta_q_present
+    notes: "Lossless mode kills all filters, CCTX, and quantization tools"
